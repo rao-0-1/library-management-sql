@@ -1,13 +1,5 @@
--- Library Management System
--- a small library database in plain SQL: books, authors, members and loans.
--- just run the whole file from top to bottom. it deletes and recreates the
--- tables at the start, so you can run it again as many times as you want.
+-- ========== PART 1: CREATE TABLES ==========
 
-
--- ========== PART 1: CREATE THE TABLES ==========
-
--- remove old tables if you run this file again.
--- loans goes first because it points to books and members
 DROP VIEW IF EXISTS book_availability;
 DROP TABLE IF EXISTS loans;
 DROP TABLE IF EXISTS books;
@@ -43,7 +35,7 @@ CREATE TABLE members (
 
 
 -- one row every time someone borrows a book.
--- return_date stays NULL until the book is brought back
+-- return_date stays empty until the book is brought back
 CREATE TABLE loans (
     loan_id      INT PRIMARY KEY,
     book_id      INT NOT NULL,
@@ -57,10 +49,7 @@ CREATE TABLE loans (
 
 
 -- a view is basically a saved query you can use like a table.
--- this one shows how many copies of each book are on the shelf right now:
--- total copies minus the loans that are not returned yet.
--- (the return_date check is in the ON part and not in WHERE, otherwise
---  books that nobody has borrowed would disappear from the result)
+-- this one shows how many copies of each book are on the shelf right now
 CREATE VIEW book_availability AS
 SELECT
     b.book_id,
@@ -165,7 +154,7 @@ WHERE a.name = 'George Orwell'
 ORDER BY b.published_year;
 
 
--- 4. books that can be borrowed right now (at least one copy on the shelf)
+-- 4. books that can be borrowed right now
 SELECT title, available_copies
 FROM book_availability
 WHERE available_copies > 0
@@ -181,8 +170,8 @@ WHERE l.return_date IS NULL
 ORDER BY l.due_date;
 
 
--- 6. overdue books: not returned yet and the due date has already passed
--- the result changes depending on the day you run it (because of CURRENT_DATE)
+-- 6. books not returned yet and the due date has already passed
+-- the result changes depending on the day you run it because of CURRENT_DATE
 SELECT m.first_name, m.last_name, m.email, b.title, l.due_date
 FROM loans l
 JOIN members m ON m.member_id = l.member_id
@@ -190,12 +179,6 @@ JOIN books b ON b.book_id = l.book_id
 WHERE l.return_date IS NULL
   AND l.due_date < CURRENT_DATE
 ORDER BY l.due_date;
-
--- if you also want the number of days late, add one of these to the SELECT.
--- every database does date maths a bit differently:
---   MySQL:      DATEDIFF(CURRENT_DATE, l.due_date) AS days_late
---   PostgreSQL: CURRENT_DATE - l.due_date AS days_late
---   SQLite:     julianday(CURRENT_DATE) - julianday(l.due_date) AS days_late
 
 
 -- 7. books that were brought back late
@@ -232,7 +215,7 @@ LIMIT 5;
 
 
 -- 11. every member and how many books they have borrowed in total
--- LEFT JOIN so members with 0 loans are shown too
+-- LEFT JOIN so members with no loans are shown too
 SELECT m.first_name, m.last_name, COUNT(l.loan_id) AS total_loans
 FROM members m
 LEFT JOIN loans l ON l.member_id = m.member_id
@@ -274,7 +257,6 @@ SELECT
 
 
 -- ========== PART 4: BORROWING AND RETURNING ==========
--- the everyday stuff. everything from here on changes the data
 
 -- a new member signs up
 INSERT INTO members (member_id, first_name, last_name, email, join_date)
@@ -282,7 +264,7 @@ VALUES (9, 'Yusuf', 'Ahmed', 'yusuf.ahmed@example.com', '2026-11-29');
 
 
 -- a new book arrives. the author isn't in the database yet,
--- so the author has to be added first (because of the foreign key)
+-- so the author has to be added first because of the foreign key
 INSERT INTO authors (author_id, name, country)
 VALUES (11, 'Matt Haig', 'United Kingdom');
 
@@ -296,7 +278,7 @@ SET total_copies = total_copies + 1
 WHERE book_id = 5;
 
 
--- before lending a book, check that a copy is free
+-- before lending a book make sure to check that a copy is free
 SELECT title, available_copies
 FROM book_availability
 WHERE book_id = 15;
