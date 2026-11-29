@@ -1,8 +1,8 @@
 # Library Management System (SQL)
 
-A small library database written in plain SQL. It keeps track of books, authors, members and loans (who borrowed what, and when it has to come back).
+This is a small library database written in simple SQL. It keeps track of books, authors, members and loans **who borrowed what, and when it has to come back.**
 
-I made it to practice the SQL basics: creating tables, keys, joins, GROUP BY and so on. Everything is in one file and kept simple on purpose, so it should be easy to follow even if you're new to SQL.
+I made it to practice the SQL basics for example by creating tables, keys, joins, GROUP BY and so on. I made sure to keep everything in one file and keep it simple, so it should be easier to understand the general idea of what I was trying to do.
 
 ## Tables
 
@@ -11,7 +11,7 @@ I made it to practice the SQL basics: creating tables, keys, joins, GROUP BY and
 | `authors` | name and country of each author |
 | `books` | title, author, genre, year and how many copies the library owns |
 | `members` | people registered at the library |
-| `loans` | every time a member borrows a book. `return_date` stays empty until the book comes back |
+| `loans` | every time a member borrows a book `return_date` stays empty until the book comes back |
 
 How they are connected:
 
