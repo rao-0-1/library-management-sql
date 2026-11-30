@@ -1,7 +1,5 @@
 # Library Management System (SQL)
 
-This is a small library database written in simple SQL. It keeps track of books, authors, members and loans **who borrowed what, and when it has to come back.**
-
 I made it to practice the SQL basics for example by creating tables, keys, joins, GROUP BY and so on. I made sure to keep everything in one file and keep it simple, so it should be easier to understand the general idea of what I was trying to do.
 
 ## Tables
