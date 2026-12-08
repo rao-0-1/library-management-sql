@@ -1,5 +1,6 @@
--- ========== PART 1: CREATE TABLES ==========
+-- CREATE TABLES
 
+-- Remove old tables so the project can start fresh
 DROP VIEW IF EXISTS book_availability;
 DROP TABLE IF EXISTS loans;
 DROP TABLE IF EXISTS books;
@@ -7,49 +8,51 @@ DROP TABLE IF EXISTS members;
 DROP TABLE IF EXISTS authors;
 
 
+-- Store information about authors
 CREATE TABLE authors (
-    author_id  INT PRIMARY KEY,
-    name       VARCHAR(100) NOT NULL,
-    country    VARCHAR(50)
+    author_id INT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    country VARCHAR(50)
 );
 
 
+-- Store information about books
 CREATE TABLE books (
-    book_id         INT PRIMARY KEY,
-    title           VARCHAR(200) NOT NULL,
-    author_id       INT NOT NULL,
-    genre           VARCHAR(50),
-    published_year  INT,
-    total_copies    INT NOT NULL DEFAULT 1,
+    book_id INT PRIMARY KEY,
+    title VARCHAR(200) NOT NULL,
+    author_id INT NOT NULL,
+    genre VARCHAR(50),
+    published_year INT,
+    total_copies INT NOT NULL DEFAULT 1,
     FOREIGN KEY (author_id) REFERENCES authors(author_id)
 );
 
 
+-- Store information about library members
 CREATE TABLE members (
-    member_id   INT PRIMARY KEY,
-    first_name  VARCHAR(50) NOT NULL,
-    last_name   VARCHAR(50) NOT NULL,
-    email       VARCHAR(100) NOT NULL UNIQUE,
-    join_date   DATE NOT NULL
+    member_id INT PRIMARY KEY,
+    first_name VARCHAR(50) NOT NULL,
+    last_name VARCHAR(50) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    join_date DATE NOT NULL
 );
 
 
--- one row every time someone borrows a book.
--- return_date stays empty until the book is brought back
+-- Keep track of books borrowed by members
+-- The return date stays NULL until the book is returned
 CREATE TABLE loans (
-    loan_id      INT PRIMARY KEY,
-    book_id      INT NOT NULL,
-    member_id    INT NOT NULL,
-    loan_date    DATE NOT NULL,
-    due_date     DATE NOT NULL,
-    return_date  DATE,
+    loan_id INT PRIMARY KEY,
+    book_id INT NOT NULL,
+    member_id INT NOT NULL,
+    loan_date DATE NOT NULL,
+    due_date DATE NOT NULL,
+    return_date DATE,
     FOREIGN KEY (book_id) REFERENCES books(book_id),
     FOREIGN KEY (member_id) REFERENCES members(member_id)
 );
 
 
--- a view is basically a saved query you can use like a table.
--- this one shows how many copies of each book are on the shelf right now
+-- Check how many copies of each book are available
 CREATE VIEW book_availability AS
 SELECT
     b.book_id,
@@ -64,8 +67,9 @@ GROUP BY b.book_id, b.title, b.total_copies;
 
 
 
--- ========== PART 2: SAMPLE DATA ==========
+-- PART 2: ADD SAMPLE DATA
 
+-- Add authors
 INSERT INTO authors (author_id, name, country) VALUES
 (1, 'George Orwell', 'United Kingdom'),
 (2, 'Jane Austen', 'United Kingdom'),
@@ -79,6 +83,7 @@ INSERT INTO authors (author_id, name, country) VALUES
 (10, 'Robert C. Martin', 'United States');
 
 
+-- Add books to the library
 INSERT INTO books (book_id, title, author_id, genre, published_year, total_copies) VALUES
 (1, '1984', 1, 'Dystopian', 1949, 3),
 (2, 'Animal Farm', 1, 'Classic', 1945, 2),
@@ -96,6 +101,7 @@ INSERT INTO books (book_id, title, author_id, genre, published_year, total_copie
 (14, 'Clean Code', 10, 'Programming', 2008, 2);
 
 
+-- Add library members
 INSERT INTO members (member_id, first_name, last_name, email, join_date) VALUES
 (1, 'Ali', 'Hassan', 'ali.hassan@example.com', '2025-01-14'),
 (2, 'Sara', 'Becker', 'sara.becker@example.com', '2025-03-02'),
@@ -107,8 +113,8 @@ INSERT INTO members (member_id, first_name, last_name, email, join_date) VALUES
 (8, 'Aisha', 'Khan', 'aisha.khan@example.com', '2026-10-12');
 
 
--- books are lent for 14 days.
--- the loans with NULL as return_date are still out
+-- Add borrowing records
+-- NULL means the book has not been returned yet
 INSERT INTO loans (loan_id, book_id, member_id, loan_date, due_date, return_date) VALUES
 (1, 1, 1, '2026-09-02', '2026-09-16', '2026-09-14'),
 (2, 5, 2, '2026-09-05', '2026-09-19', '2026-09-25'),
@@ -130,23 +136,22 @@ INSERT INTO loans (loan_id, book_id, member_id, loan_date, due_date, return_date
 
 
 
--- ========== PART 3: QUERIES ==========
+-- PART 3: SQL QUERIES
 
--- 1. all books with their author
+-- 1. Show all books with their authors
 SELECT b.book_id, b.title, a.name AS author, b.genre, b.published_year
 FROM books b
 JOIN authors a ON a.author_id = b.author_id
 ORDER BY b.title;
 
 
--- 2. search a book by title
--- LOWER() makes the search ignore upper and lower case
+-- 2. Search for a book by its title
 SELECT book_id, title
 FROM books
 WHERE LOWER(title) LIKE '%hobbit%';
 
 
--- 3. all books by one author
+-- 3. Show all books written by George Orwell
 SELECT b.title, b.published_year
 FROM books b
 JOIN authors a ON a.author_id = b.author_id
@@ -154,14 +159,14 @@ WHERE a.name = 'George Orwell'
 ORDER BY b.published_year;
 
 
--- 4. books that can be borrowed right now
+-- 4. Show books that are available to borrow
 SELECT title, available_copies
 FROM book_availability
 WHERE available_copies > 0
 ORDER BY title;
 
 
--- 5. who has which book at the moment
+-- 5. Show which members currently have books
 SELECT m.first_name, m.last_name, b.title, l.loan_date, l.due_date
 FROM loans l
 JOIN members m ON m.member_id = l.member_id
@@ -170,18 +175,17 @@ WHERE l.return_date IS NULL
 ORDER BY l.due_date;
 
 
--- 6. books not returned yet and the due date has already passed
--- the result changes depending on the day you run it because of CURRENT_DATE
+-- 6. Find books that are overdue and not returned
 SELECT m.first_name, m.last_name, m.email, b.title, l.due_date
 FROM loans l
 JOIN members m ON m.member_id = l.member_id
 JOIN books b ON b.book_id = l.book_id
 WHERE l.return_date IS NULL
-  AND l.due_date < CURRENT_DATE
+AND l.due_date < CURRENT_DATE
 ORDER BY l.due_date;
 
 
--- 7. books that were brought back late
+-- 7. Show books that were returned late
 SELECT m.first_name, m.last_name, b.title, l.due_date, l.return_date
 FROM loans l
 JOIN members m ON m.member_id = l.member_id
@@ -190,7 +194,7 @@ WHERE l.return_date > l.due_date
 ORDER BY l.return_date;
 
 
--- 8. borrowing history of one member (member 2 is Sara)
+-- 8. Show the borrowing history of Sara
 SELECT b.title, l.loan_date, l.return_date
 FROM loans l
 JOIN books b ON b.book_id = l.book_id
@@ -198,14 +202,14 @@ WHERE l.member_id = 2
 ORDER BY l.loan_date;
 
 
--- 9. how many books and copies we have in each genre
+-- 9. Count the books and copies in each genre
 SELECT genre, COUNT(*) AS titles, SUM(total_copies) AS copies
 FROM books
 GROUP BY genre
 ORDER BY titles DESC, genre;
 
 
--- 10. top 5 most borrowed books
+-- 10. Show the five most borrowed books
 SELECT b.title, COUNT(l.loan_id) AS times_borrowed
 FROM books b
 JOIN loans l ON l.book_id = b.book_id
@@ -214,8 +218,7 @@ ORDER BY times_borrowed DESC, b.title
 LIMIT 5;
 
 
--- 11. every member and how many books they have borrowed in total
--- LEFT JOIN so members with no loans are shown too
+-- 11. Show all members and how many times they borrowed a book
 SELECT m.first_name, m.last_name, COUNT(l.loan_id) AS total_loans
 FROM members m
 LEFT JOIN loans l ON l.member_id = m.member_id
@@ -223,14 +226,14 @@ GROUP BY m.member_id, m.first_name, m.last_name
 ORDER BY total_loans DESC, m.first_name;
 
 
--- 12. members who never borrowed anything
+-- 12. Find members who have never borrowed a book
 SELECT m.first_name, m.last_name, m.join_date
 FROM members m
 LEFT JOIN loans l ON l.member_id = m.member_id
 WHERE l.loan_id IS NULL;
 
 
--- 13. books nobody has borrowed yet
+-- 13. Find books that have never been borrowed
 SELECT b.title
 FROM books b
 LEFT JOIN loans l ON l.book_id = b.book_id
@@ -238,7 +241,7 @@ WHERE l.loan_id IS NULL
 ORDER BY b.title;
 
 
--- 14. authors with more than one book in the library
+-- 14. Find authors who have more than one book
 SELECT a.name, COUNT(b.book_id) AS book_count
 FROM authors a
 JOIN books b ON b.author_id = a.author_id
@@ -247,7 +250,7 @@ HAVING COUNT(b.book_id) > 1
 ORDER BY a.name;
 
 
--- 15. quick overview of the whole library
+-- 15. Show a quick summary of the library
 SELECT
     (SELECT COUNT(*) FROM books) AS titles,
     (SELECT SUM(total_copies) FROM books) AS copies,
@@ -256,64 +259,66 @@ SELECT
 
 
 
--- ========== PART 4: BORROWING AND RETURNING ==========
+-- PART 4: BORROWING AND RETURNING BOOKS
 
--- a new member signs up
+-- Add a new member to the library
 INSERT INTO members (member_id, first_name, last_name, email, join_date)
 VALUES (9, 'Yusuf', 'Ahmed', 'yusuf.ahmed@example.com', '2026-11-29');
 
 
--- a new book arrives. the author isn't in the database yet,
--- so the author has to be added first because of the foreign key
+-- Add a new author first
 INSERT INTO authors (author_id, name, country)
 VALUES (11, 'Matt Haig', 'United Kingdom');
 
+
+-- Add a new book by that author
 INSERT INTO books (book_id, title, author_id, genre, published_year, total_copies)
 VALUES (15, 'The Midnight Library', 11, 'Fiction', 2020, 2);
 
 
--- the library buys one more copy of The Hobbit
+-- Buy one more copy of The Hobbit
 UPDATE books
 SET total_copies = total_copies + 1
 WHERE book_id = 5;
 
 
--- before lending a book make sure to check that a copy is free
+-- Check if The Midnight Library is available
 SELECT title, available_copies
 FROM book_availability
 WHERE book_id = 15;
 
 
--- Yusuf borrows The Midnight Library for 2 weeks
+-- Yusuf borrows The Midnight Library for two weeks
 INSERT INTO loans (loan_id, book_id, member_id, loan_date, due_date, return_date)
 VALUES (18, 15, 9, '2026-11-29', '2026-12-13', NULL);
 
 
--- Daniel brings back Norwegian Wood (loan 10)
+-- Daniel returns Norwegian Wood
 UPDATE loans
 SET return_date = '2026-11-29'
 WHERE loan_id = 10;
 
 
--- Omar wants to keep The Fellowship of the Ring one more week (loan 14)
+-- Give Omar one more week to return his book
 UPDATE loans
 SET due_date = '2026-12-09'
 WHERE loan_id = 14;
 
 
--- Ali changed his email address
+-- Update Ali's email address
 UPDATE members
 SET email = 'ali.h@example.com'
 WHERE member_id = 1;
 
 
--- the only copy of And Then There Were None got damaged, so it's removed.
--- this works because nobody ever borrowed it. if a loan pointed to this book
--- the foreign key would block the delete, so we don't lose any loan history
+-- Remove a book that nobody has borrowed
 DELETE FROM books
 WHERE book_id = 12;
 
 
--- check what changed
+-- Check the updated information
 SELECT * FROM book_availability ORDER BY book_id;
-SELECT * FROM loans WHERE loan_id IN (10, 14, 18);
+
+SELECT * FROM loans
+WHERE loan_id IN (10, 14, 18);
+```
