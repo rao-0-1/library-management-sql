@@ -67,7 +67,7 @@ GROUP BY b.book_id, b.title, b.total_copies;
 
 
 
--- PART 2: ADD SAMPLE DATA
+-- ADD SAMPLE DATA
 
 -- Add authors
 INSERT INTO authors (author_id, name, country) VALUES
@@ -82,6 +82,7 @@ INSERT INTO authors (author_id, name, country) VALUES
 (9, 'Fyodor Dostoevsky', 'Russia'),
 (10, 'Robert C. Martin', 'United States');
 
+-- 10 Authors with country
 
 -- Add books to the library
 INSERT INTO books (book_id, title, author_id, genre, published_year, total_copies) VALUES
@@ -100,6 +101,7 @@ INSERT INTO books (book_id, title, author_id, genre, published_year, total_copie
 (13, 'Crime and Punishment', 9, 'Classic', 1866, 1),
 (14, 'Clean Code', 10, 'Programming', 2008, 2);
 
+-- 14 Books
 
 -- Add library members
 INSERT INTO members (member_id, first_name, last_name, email, join_date) VALUES
@@ -112,6 +114,7 @@ INSERT INTO members (member_id, first_name, last_name, email, join_date) VALUES
 (7, 'Daniel', 'Costa', 'daniel.costa@example.com', '2026-05-30'),
 (8, 'Aisha', 'Khan', 'aisha.khan@example.com', '2026-10-12');
 
+-- 8 members
 
 -- Add borrowing records
 -- NULL means the book has not been returned yet
@@ -134,9 +137,9 @@ INSERT INTO loans (loan_id, book_id, member_id, loan_date, due_date, return_date
 (16, 1, 2, '2026-11-24', '2026-12-08', NULL),
 (17, 14, 3, '2026-11-25', '2026-12-09', NULL);
 
+-- 17 loans
 
-
--- PART 3: SQL QUERIES
+-- SQL QUERIES
 
 -- 1. Show all books with their authors
 SELECT b.book_id, b.title, a.name AS author, b.genre, b.published_year
@@ -151,7 +154,7 @@ FROM books
 WHERE LOWER(title) LIKE '%hobbit%';
 
 
--- 3. Show all books written by George Orwell
+-- 3. Show all books written by 'George Orwell'
 SELECT b.title, b.published_year
 FROM books b
 JOIN authors a ON a.author_id = b.author_id
@@ -194,7 +197,7 @@ WHERE l.return_date > l.due_date
 ORDER BY l.return_date;
 
 
--- 8. Show the borrowing history of Sara
+-- 8. Show the borrowing history of 'Sara'
 SELECT b.title, l.loan_date, l.return_date
 FROM loans l
 JOIN books b ON b.book_id = l.book_id
@@ -259,7 +262,7 @@ SELECT
 
 
 
--- PART 4: BORROWING AND RETURNING BOOKS
+-- BORROWING AND RETURNING BOOKS
 
 -- Add a new member to the library
 INSERT INTO members (member_id, first_name, last_name, email, join_date)
@@ -321,4 +324,3 @@ SELECT * FROM book_availability ORDER BY book_id;
 
 SELECT * FROM loans
 WHERE loan_id IN (10, 14, 18);
-```
