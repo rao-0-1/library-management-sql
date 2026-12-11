@@ -105,19 +105,19 @@ INSERT INTO books (book_id, title, author_id, genre, published_year, total_copie
 
 -- Add library members
 INSERT INTO members (member_id, first_name, last_name, email, join_date) VALUES
-(1, 'Ali', 'Hassan', 'ali.hassan@example.com', '2025-01-14'),
-(2, 'Sara', 'Becker', 'sara.becker@example.com', '2025-03-02'),
-(3, 'Lukas', 'Schmidt', 'lukas.schmidt@example.com', '2025-06-19'),
-(4, 'Emma', 'Wilson', 'emma.wilson@example.com', '2025-09-07'),
-(5, 'Omar', 'Farooq', 'omar.farooq@example.com', '2026-01-11'),
-(6, 'Lena', 'Fischer', 'lena.fischer@example.com', '2026-02-23'),
-(7, 'Daniel', 'Costa', 'daniel.costa@example.com', '2026-05-30'),
-(8, 'Aisha', 'Khan', 'aisha.khan@example.com', '2026-10-12');
+(1, 'Ali', 'Hassan', 'ali.hassan@gmail.com', '2025-01-14'),
+(2, 'Sara', 'Arooj', 'sara.arooj@gmail.com', '2025-03-02'),
+(3, 'Lukas', 'Schmidt', 'lukas.schmidt@gmail.com', '2025-06-19'),
+(4, 'Emma', 'Wilson', 'emma.wilson@gmail.com', '2025-09-07'),
+(5, 'Omar', 'Farooq', 'omar.farooq@gmail.com', '2026-01-11'),
+(6, 'Lena', 'Fischer', 'lena.fischer@gmail.com', '2026-02-23'),
+(7, 'Daniel', 'Costa', 'daniel.costa@gmail.com', '2026-05-30'),
+(8, 'Aisha', 'Khan', 'aisha.khan@gmail.com', '2026-10-12');
 
 -- 8 members
 
 -- Add borrowing records
--- NULL means the book has not been returned yet
+-- (NULL means the book has not been returned yet)
 INSERT INTO loans (loan_id, book_id, member_id, loan_date, due_date, return_date) VALUES
 (1, 1, 1, '2026-09-02', '2026-09-16', '2026-09-14'),
 (2, 5, 2, '2026-09-05', '2026-09-19', '2026-09-25'),
@@ -151,7 +151,7 @@ ORDER BY b.title;
 -- 2. Search for a book by its title
 SELECT book_id, title
 FROM books
-WHERE LOWER(title) LIKE '%hobbit%';
+WHERE LOWER(title) LIKE 'The Hobbit';
 
 
 -- 3. Show all books written by 'George Orwell'
@@ -310,7 +310,7 @@ WHERE loan_id = 14;
 
 -- Update Ali's email address
 UPDATE members
-SET email = 'ali.h@example.com'
+SET email = 'ali.h@gmail.com'
 WHERE member_id = 1;
 
 
