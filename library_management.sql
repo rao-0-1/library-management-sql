@@ -1,5 +1,6 @@
 -- Create the file
 CREATE library_management;
+
 USE library_management;
 
 -- This allows the script to be run again
