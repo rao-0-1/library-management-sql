@@ -1,12 +1,10 @@
 -- CREATE TABLES
 
 -- Remove old tables so the project can start fresh
-DROP VIEW IF EXISTS book_availability;
 DROP TABLE IF EXISTS loans;
 DROP TABLE IF EXISTS books;
 DROP TABLE IF EXISTS members;
 DROP TABLE IF EXISTS authors;
-
 
 -- Store information about authors
 CREATE TABLE authors (
@@ -15,7 +13,6 @@ CREATE TABLE authors (
     country VARCHAR(50)
 );
 
-
 -- Store information about books
 CREATE TABLE books (
     book_id INT PRIMARY KEY,
@@ -23,10 +20,9 @@ CREATE TABLE books (
     author_id INT NOT NULL,
     genre VARCHAR(50),
     published_year INT,
-    total_copies INT NOT NULL DEFAULT 1,
+    total_copies INT NOT NULL DEFAULT 1 CHECK (total_copies >= 0),
     FOREIGN KEY (author_id) REFERENCES authors(author_id)
 );
-
 
 -- Store information about library members
 CREATE TABLE members (
@@ -37,7 +33,6 @@ CREATE TABLE members (
     join_date DATE NOT NULL
 );
 
-
 -- Keep track of books borrowed by members
 -- The return date stays NULL until the book is returned
 CREATE TABLE loans (
@@ -47,13 +42,14 @@ CREATE TABLE loans (
     loan_date DATE NOT NULL,
     due_date DATE NOT NULL,
     return_date DATE,
+    CHECK (due_date >= loan_date),
+    CHECK (return_date >= loan_date),
     FOREIGN KEY (book_id) REFERENCES books(book_id),
     FOREIGN KEY (member_id) REFERENCES members(member_id)
 );
 
-
 -- Check how many copies of each book are available
-CREATE VIEW book_availability AS
+CREATE OR REPLACE VIEW book_availability AS
 SELECT
     b.book_id,
     b.title,
@@ -65,24 +61,15 @@ LEFT JOIN loans l
     AND l.return_date IS NULL
 GROUP BY b.book_id, b.title, b.total_copies;
 
-
-
 -- ADD SAMPLE DATA
-
 -- Add authors
 INSERT INTO authors (author_id, name, country) VALUES
 (1, 'George Orwell', 'United Kingdom'),
 (2, 'Jane Austen', 'United Kingdom'),
 (3, 'Harper Lee', 'United States'),
 (4, 'J.R.R. Tolkien', 'United Kingdom'),
-(5, 'Paulo Coelho', 'Brazil'),
-(6, 'Chinua Achebe', 'Nigeria'),
-(7, 'Haruki Murakami', 'Japan'),
-(8, 'Agatha Christie', 'United Kingdom'),
-(9, 'Fyodor Dostoevsky', 'Russia'),
-(10, 'Robert C. Martin', 'United States');
-
--- 10 Authors with country
+(5, 'Haruki Murakami', 'Japan'),
+(6, 'Agatha Christie', 'United Kingdom');
 
 -- Add books to the library
 INSERT INTO books (book_id, title, author_id, genre, published_year, total_copies) VALUES
@@ -91,68 +78,41 @@ INSERT INTO books (book_id, title, author_id, genre, published_year, total_copie
 (3, 'Pride and Prejudice', 2, 'Romance', 1813, 2),
 (4, 'To Kill a Mockingbird', 3, 'Classic', 1960, 2),
 (5, 'The Hobbit', 4, 'Fantasy', 1937, 3),
-(6, 'The Fellowship of the Ring', 4, 'Fantasy', 1954, 1),
-(7, 'The Alchemist', 5, 'Fiction', 1988, 2),
-(8, 'Things Fall Apart', 6, 'Classic', 1958, 1),
-(9, 'Norwegian Wood', 7, 'Fiction', 1987, 1),
-(10, 'Kafka on the Shore', 7, 'Fiction', 2002, 1),
-(11, 'Murder on the Orient Express', 8, 'Mystery', 1934, 2),
-(12, 'And Then There Were None', 8, 'Mystery', 1939, 1),
-(13, 'Crime and Punishment', 9, 'Classic', 1866, 1),
-(14, 'Clean Code', 10, 'Programming', 2008, 2);
-
--- 14 Books
+(6, 'Norwegian Wood', 5, 'Fiction', 1987, 1),
+(7, 'Murder on the Orient Express', 6, 'Mystery', 1934, 2);
 
 -- Add library members
 INSERT INTO members (member_id, first_name, last_name, email, join_date) VALUES
-(1, 'Ali', 'Hassan', 'ali.hassan@gmail.com', '2025-01-14'),
-(2, 'Sara', 'Arooj', 'sara.arooj@gmail.com', '2025-03-02'),
-(3, 'Lukas', 'Schmidt', 'lukas.schmidt@gmail.com', '2025-06-19'),
-(4, 'Emma', 'Wilson', 'emma.wilson@gmail.com', '2025-09-07'),
-(5, 'Omar', 'Farooq', 'omar.farooq@gmail.com', '2026-01-11'),
-(6, 'Lena', 'Fischer', 'lena.fischer@gmail.com', '2026-02-23'),
-(7, 'Daniel', 'Costa', 'daniel.costa@gmail.com', '2026-05-30'),
-(8, 'Aisha', 'Khan', 'aisha.khan@gmail.com', '2026-10-12');
-
--- 8 members
+(1, 'Ali', 'Hassan', 'ali.hassan@example.com', '2025-01-14'),
+(2, 'Sara', 'Arooj', 'sara.arooj@example.com', '2025-03-02'),
+(3, 'Lukas', 'Schmidt', 'lukas.schmidt@example.com', '2025-06-19'),
+(4, 'Emma', 'Wilson', 'emma.wilson@example.com', '2025-09-07'),
+(5, 'Omar', 'Farooq', 'omar.farooq@example.com', '2026-01-11'),
+(6, 'Daniel', 'Costa', 'daniel.costa@example.com', '2026-05-30'),
+(7, 'Aisha', 'Khan', 'aisha.khan@example.com', '2026-10-12');
 
 -- Add borrowing records
 -- (NULL means the book has not been returned yet)
 INSERT INTO loans (loan_id, book_id, member_id, loan_date, due_date, return_date) VALUES
 (1, 1, 1, '2026-09-02', '2026-09-16', '2026-09-14'),
 (2, 5, 2, '2026-09-05', '2026-09-19', '2026-09-25'),
-(3, 7, 3, '2026-09-10', '2026-09-24', '2026-09-20'),
-(4, 1, 4, '2026-09-18', '2026-10-02', '2026-10-01'),
-(5, 11, 5, '2026-09-22', '2026-10-06', '2026-10-10'),
-(6, 8, 2, '2026-09-28', '2026-10-12', '2026-10-09'),
-(7, 14, 1, '2026-10-01', '2026-10-15', '2026-10-12'),
-(8, 5, 6, '2026-10-03', '2026-10-17', '2026-10-16'),
-(9, 3, 2, '2026-10-08', '2026-10-22', '2026-10-21'),
-(10, 9, 7, '2026-10-15', '2026-10-29', NULL),
-(11, 1, 3, '2026-10-20', '2026-11-03', '2026-11-05'),
-(12, 13, 4, '2026-11-02', '2026-11-16', NULL),
-(13, 5, 1, '2026-11-10', '2026-11-24', NULL),
-(14, 6, 5, '2026-11-18', '2026-12-02', NULL),
-(15, 7, 6, '2026-11-20', '2026-12-04', NULL),
-(16, 1, 2, '2026-11-24', '2026-12-08', NULL),
-(17, 14, 3, '2026-11-25', '2026-12-09', NULL);
-
--- 17 loans
+(3, 3, 3, '2026-10-08', '2026-10-22', '2026-10-21'),
+(4, 7, 4, '2026-10-10', '2026-10-24', '2026-10-28'),
+(5, 6, 6, '2026-10-15', '2026-10-29', NULL),
+(6, 1, 2, '2026-11-18', '2026-12-02', NULL),
+(7, 5, 5, '2026-11-18', '2026-12-02', NULL);
 
 -- SQL QUERIES
-
 -- 1. Show all books with their authors
 SELECT b.book_id, b.title, a.name AS author, b.genre, b.published_year
 FROM books b
 JOIN authors a ON a.author_id = b.author_id
 ORDER BY b.title;
 
-
 -- 2. Search for a book by its title
 SELECT book_id, title
 FROM books
-WHERE LOWER(title) LIKE 'The Hobbit';
-
+WHERE LOWER(title) LIKE '%hobbit%';
 
 -- 3. Show all books written by 'George Orwell'
 SELECT b.title, b.published_year
@@ -161,13 +121,11 @@ JOIN authors a ON a.author_id = b.author_id
 WHERE a.name = 'George Orwell'
 ORDER BY b.published_year;
 
-
 -- 4. Show books that are available to borrow
 SELECT title, available_copies
 FROM book_availability
 WHERE available_copies > 0
 ORDER BY title;
-
 
 -- 5. Show which members currently have books
 SELECT m.first_name, m.last_name, b.title, l.loan_date, l.due_date
@@ -176,7 +134,6 @@ JOIN members m ON m.member_id = l.member_id
 JOIN books b ON b.book_id = l.book_id
 WHERE l.return_date IS NULL
 ORDER BY l.due_date;
-
 
 -- 6. Find books that are overdue and not returned
 SELECT m.first_name, m.last_name, m.email, b.title, l.due_date
@@ -187,7 +144,6 @@ WHERE l.return_date IS NULL
 AND l.due_date < CURRENT_DATE
 ORDER BY l.due_date;
 
-
 -- 7. Show books that were returned late
 SELECT m.first_name, m.last_name, b.title, l.due_date, l.return_date
 FROM loans l
@@ -196,7 +152,6 @@ JOIN books b ON b.book_id = l.book_id
 WHERE l.return_date > l.due_date
 ORDER BY l.return_date;
 
-
 -- 8. Show the borrowing history of 'Sara'
 SELECT b.title, l.loan_date, l.return_date
 FROM loans l
@@ -204,13 +159,11 @@ JOIN books b ON b.book_id = l.book_id
 WHERE l.member_id = 2
 ORDER BY l.loan_date;
 
-
 -- 9. Count the books and copies in each genre
 SELECT genre, COUNT(*) AS titles, SUM(total_copies) AS copies
 FROM books
 GROUP BY genre
 ORDER BY titles DESC, genre;
-
 
 -- 10. Show the five most borrowed books
 SELECT b.title, COUNT(l.loan_id) AS times_borrowed
@@ -220,7 +173,6 @@ GROUP BY b.book_id, b.title
 ORDER BY times_borrowed DESC, b.title
 LIMIT 5;
 
-
 -- 11. Show all members and how many times they borrowed a book
 SELECT m.first_name, m.last_name, COUNT(l.loan_id) AS total_loans
 FROM members m
@@ -228,13 +180,11 @@ LEFT JOIN loans l ON l.member_id = m.member_id
 GROUP BY m.member_id, m.first_name, m.last_name
 ORDER BY total_loans DESC, m.first_name;
 
-
 -- 12. Find members who have never borrowed a book
 SELECT m.first_name, m.last_name, m.join_date
 FROM members m
 LEFT JOIN loans l ON l.member_id = m.member_id
 WHERE l.loan_id IS NULL;
-
 
 -- 13. Find books that have never been borrowed
 SELECT b.title
@@ -242,7 +192,6 @@ FROM books b
 LEFT JOIN loans l ON l.book_id = b.book_id
 WHERE l.loan_id IS NULL
 ORDER BY b.title;
-
 
 -- 14. Find authors who have more than one book
 SELECT a.name, COUNT(b.book_id) AS book_count
@@ -252,7 +201,6 @@ GROUP BY a.author_id, a.name
 HAVING COUNT(b.book_id) > 1
 ORDER BY a.name;
 
-
 -- 15. Show a quick summary of the library
 SELECT
     (SELECT COUNT(*) FROM books) AS titles,
@@ -260,67 +208,54 @@ SELECT
     (SELECT COUNT(*) FROM members) AS members,
     (SELECT COUNT(*) FROM loans WHERE return_date IS NULL) AS books_out_now;
 
-
-
 -- BORROWING AND RETURNING BOOKS
 
 -- Add a new member to the library
 INSERT INTO members (member_id, first_name, last_name, email, join_date)
-VALUES (9, 'Yusuf', 'Ahmed', 'yusuf.ahmed@example.com', '2026-11-29');
-
+VALUES (8, 'Yusuf', 'Ahmed', 'yusuf.ahmed@example.com', '2026-11-29');
 
 -- Add a new author first
 INSERT INTO authors (author_id, name, country)
-VALUES (11, 'Matt Haig', 'United Kingdom');
-
+VALUES (7, 'Matt Haig', 'United Kingdom');
 
 -- Add a new book by that author
 INSERT INTO books (book_id, title, author_id, genre, published_year, total_copies)
-VALUES (15, 'The Midnight Library', 11, 'Fiction', 2020, 2);
-
+VALUES (8, 'The Midnight Library', 7, 'Fiction', 2020, 2);
 
 -- Buy one more copy of The Hobbit
 UPDATE books
 SET total_copies = total_copies + 1
 WHERE book_id = 5;
 
-
 -- Check if The Midnight Library is available
 SELECT title, available_copies
 FROM book_availability
-WHERE book_id = 15;
-
+WHERE book_id = 8;
 
 -- Yusuf borrows The Midnight Library for two weeks
 INSERT INTO loans (loan_id, book_id, member_id, loan_date, due_date, return_date)
-VALUES (18, 15, 9, '2026-11-29', '2026-12-13', NULL);
-
+VALUES (8, 8, 8, '2026-11-29', '2026-12-13', NULL);
 
 -- Daniel returns Norwegian Wood
 UPDATE loans
 SET return_date = '2026-11-29'
-WHERE loan_id = 10;
-
+WHERE loan_id = 5;
 
 -- Give Omar one more week to return his book
 UPDATE loans
 SET due_date = '2026-12-09'
-WHERE loan_id = 14;
-
+WHERE loan_id = 7;
 
 -- Update Ali's email address
 UPDATE members
-SET email = 'ali.h@gmail.com'
+SET email = 'ali.h@example.com'
 WHERE member_id = 1;
-
 
 -- Remove a book that nobody has borrowed
 DELETE FROM books
-WHERE book_id = 12;
-
+WHERE book_id = 4;
 
 -- Check the updated information
 SELECT * FROM book_availability ORDER BY book_id;
-
 SELECT * FROM loans
-WHERE loan_id IN (10, 14, 18);
+WHERE loan_id IN (5, 7, 8);
