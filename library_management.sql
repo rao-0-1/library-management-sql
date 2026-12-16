@@ -1,4 +1,4 @@
--- Create the file
+-- Create the database
 CREATE library_management;
 
 USE library_management;
