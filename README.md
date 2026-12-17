@@ -31,8 +31,8 @@ These tables are connected using both the primary keys and foreign keys
 
 ## How to Run
 
-1.) Open DBeaver.
-2.) Connect to MariaDB.
-3.) Open a new SQL Editor.
-4.) Copy the SQL code into the editor.
-5.) Execute the SQL script.
+1.) Open DBeaver
+2.) Connect to MariaDB
+3.) Open a new SQL Editor
+4.) Copy the SQL code into the editor
+5.) Execute the SQL script
